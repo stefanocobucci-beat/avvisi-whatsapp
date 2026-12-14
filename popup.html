@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Avvisi WhatsApp</title>
+<style>
+  :root { --navy: #0f2742; --rosso: #e5312d; --grigio: #5b6676; --linea: #dfe4ea; --fondo: #f5f7fa; --ok: #1f8a4c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; width: 340px; font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--navy); background: #fff; }
+  header { padding: 12px 16px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 600; }
+  main { padding: 14px 16px 6px; }
+  .stato { margin: 0 0 12px; display: grid; gap: 4px; }
+  .stato p { margin: 0; display: flex; gap: 8px; align-items: baseline; }
+  .punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--grigio); transform: translateY(-1px); }
+  .punto.ok { background: var(--ok); }
+  .punto.problema { background: var(--rosso); }
+  .problema-testo { color: var(--rosso); }
+  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--linea); background: #fff; color: var(--navy); padding: 7px 10px; }
+  button:hover { background: var(--fondo); }
+  button.principale { width: 100%; background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; padding: 9px 10px; }
+  button.principale:hover { background: #1a3a5f; }
+  button:disabled { opacity: .6; cursor: default; }
+  .esito { min-height: 18px; margin: 6px 0 0; color: var(--grigio); }
+  .esito.problema { color: var(--rosso); }
+  .pausa { display: flex; gap: 6px; align-items: center; margin: 8px 0 4px; }
+  .pausa span { color: var(--grigio); margin-right: 2px; }
+  .pausa button { flex: 1; padding: 6px 4px; }
+  .prova { margin: 4px 0 0; }
+  .prova button { width: 100%; color: var(--grigio); }
+  .prova .suggerimento { margin-top: 6px; }
+  section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linea); }
+  h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  label.riga { display: flex; gap: 8px; align-items: flex-start; margin: 5px 0; }
+  label.riga input { margin: 3px 0 0; flex: none; }
+  textarea, input[type="text"], input[type="time"], select { font: inherit; color: var(--navy); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 8px; background: #fff; }
+  textarea { width: 100%; resize: vertical; margin-top: 4px; }
+  input[type="text"] { width: 100%; }
+  .orari { display: flex; gap: 8px; align-items: center; margin: 6px 0 6px 24px; color: var(--grigio); }
+  .suggerimento { margin: 4px 0 0; color: var(--grigio); font-size: 12px; }
+  .spento { opacity: .45; pointer-events: none; }
+  footer { height: 28px; padding: 6px 16px 0; color: var(--ok); font-size: 12px; text-align: right; }
+  footer span { opacity: 0; transition: opacity .25s; }
+  footer span.visibile { opacity: 1; }
+</style>
+</head>
+<body>
+<header>Avvisi WhatsApp</header>
+<main>
+  <div class="stato">
+    <p id="rigaPausa" hidden><span class="punto"></span><span id="testoPausa"></span></p>
+    <p><span class="punto" id="puntoUltimo"></span><span id="testoUltimo">Nessun controllo ancora.</span></p>
+  </div>
+
+  <button id="controlla" class="principale">Controlla adesso</button>
+  <p id="esito" class="esito" aria-live="polite"></p>
+
+  <div class="pausa">
+    <span>Pausa</span>
+    <button id="pausa1">1 ora</button>
+    <button id="pausaDomani">Fino a domani</button>
+    <button id="riprendi" hidden>Riprendi</button>
+  </div>
+
+  <div class="prova">
+    <button id="prova">Invia avviso di prova</button>
+    <p id="esitoProva" class="suggerimento" aria-live="polite"></p>
+  </div>
+
+  <section>
+    <h2>Chat private</h2>
+    <label class="riga"><input type="radio" name="privati" id="tutte"> Avvisami per tutte quelle con messaggi non letti</label>
+    <label class="riga"><input type="radio" name="privati" id="solo"> Solo per le persone importanti</label>
+    <div id="boxImportanti">
+      <textarea id="importanti" rows="4" placeholder="Una persona per riga, come la vedi in WhatsApp"></textarea>
+      <p class="suggerimento">Basta anche solo il cognome. Se la lista è vuota non arriva nessun avviso dalle chat private.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Gruppi</h2>
+    <label for="parole">Avvisami se un messaggio contiene</label>
+    <input type="text" id="parole" placeholder="Il tuo nome">
+    <p class="suggerimento">Più parole separate da virgola (di solito il tuo nome). Se la lasci vuota, nei gruppi ricevi l'avviso solo quando ti citano con la chiocciola.</p>
+  </section>
+
+  <section>
+    <h2>Orari di silenzio</h2>
+    <label class="riga"><input type="checkbox" id="silAttivo"> Non avvisarmi in questi orari</label>
+    <div class="orari" id="boxOrari">dalle <input type="time" id="da"> alle <input type="time" id="a"></div>
+    <label class="riga" id="boxWeekend"><input type="checkbox" id="weekend"> Silenzio anche sabato e domenica, tutto il giorno</label>
+    <p class="suggerimento">Quando il silenzio finisce ricevi subito ciò che è arrivato nel frattempo.</p>
+  </section>
+
+  <section>
+    <h2>Controllo</h2>
+    <label class="riga" style="align-items:center">Ogni
+      <select id="minuti">
+        <option value="5">5</option><option value="10">10</option><option value="15">15</option>
+        <option value="30">30</option><option value="60">60</option>
+      </select> minuti</label>
+    <label class="riga"><input type="checkbox" id="ripeti"> Ripeti l'avviso a ogni controllo, anche se non è cambiato niente</label>
+  </section>
+</main>
+<footer><span id="salvato">Salvato</span></footer>
+<script src="impostazioni.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
